@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Manage Subjects</title>
+</head>
+<body>
+    <nav>
+        <a href="dashboard.html">Back to Dashboard</a>
+    </nav>
+    <div class="container">
+        <h2>Manage Subjects</h2>
+        
+        <form id="subjectForm" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <input type="text" id="sub_id" placeholder="Subject ID (e.g., CS103)" required style="flex: 1;">
+            <input type="text" id="sub_name" placeholder="Subject Name (e.g., Machine Learning)" required style="flex: 2;">
+            <input type="number" id="sub_credits" placeholder="Credits" required min="1" max="6" style="flex: 1;">
+            <button type="submit" style="flex: 1;">Add Subject</button>
+        </form>
+
+        <table id="subjectsTable">
+            <tr>
+                <th>Subject ID</th>
+                <th>Subject Name</th>
+                <th>Credits</th>
+            </tr>
+        </table>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Ensure only Admins can access this page
+        checkAccess(['Admin']);
+
+        // Fetch and display subjects on page load
+        async function loadSubjects() {
+            const res = await apiCall('/subjects');
+            const table = document.getElementById('subjectsTable');
+            
+            // Reset table headers
+            table.innerHTML = '<tr><th>Subject ID</th><th>Subject Name</th><th>Credits</th></tr>';
+            
+            if (res.status === 'success') {
+                res.data.forEach(sub => {
+                    table.innerHTML += `<tr>
+                        <td>${sub.subject_id}</td>
+                        <td>${sub.subject_name}</td>
+                        <td>${sub.credits}</td>
+                    </tr>`;
+                });
+            }
+        }
+
+        // Handle form submission to add a new subject
+        document.getElementById('subjectForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const body = {
+                subject_id: document.getElementById('sub_id').value,
+                subject_name: document.getElementById('sub_name').value,
+                credits: parseInt(document.getElementById('sub_credits').value)
+            };
+            
+            const res = await apiCall('/subjects', 'POST', body);
+            
+            if (res.status === 'success') {
+                alert(res.message);
+                document.getElementById('subjectForm').reset(); // Clear form
+                loadSubjects(); // Refresh the table
+            } else {
+                alert("Error: " + res.error);
+            }
+        });
+
+        // Initialize page
+        loadSubjects();
+    </script>
+</body>
+</html>

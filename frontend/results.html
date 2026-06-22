@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head><link rel="stylesheet" href="css/style.css"></head>
+<body>
+    <nav><a href="dashboard.html">Back to Dashboard</a></nav>
+    <div class="container">
+        <h2>System Results & Analytics</h2>
+        <div id="statsPanel" class="stats-box"></div>
+        <table id="resultsTable">
+            <tr><th>Student ID</th><th>Name</th><th>Subject</th><th>Marks</th><th>Grade</th></tr>
+        </table>
+    </div>
+    <script src="js/app.js"></script>
+    <script>
+        checkAccess(['Admin', 'Staff', 'Student']);
+        async function loadResults() {
+            const res = await apiCall('/results');
+            const user = JSON.parse(localStorage.getItem('user'));
+            
+            // Render Stats (Aggregate Functions)
+            document.getElementById('statsPanel').innerHTML = `
+                <div><strong>Total Graded:</strong> ${res.stats.total_students_graded}</div>
+                <div><strong>Avg Marks:</strong> ${res.stats.average_marks}</div>
+                <div><strong>Highest Mark:</strong> ${res.stats.highest_mark}</div>
+            `;
+
+            // Render Table (JOIN Results)
+            const table = document.getElementById('resultsTable');
+            res.data.forEach(r => {
+                // If student, ONLY show their own results
+                if (user.role === 'Student' && r.student_id !== user.username) return;
+                table.innerHTML += `<tr>
+                    <td>${r.student_id}</td><td>${r.name}</td>
+                    <td>${r.subject_name}</td><td>${r.marks}</td>
+                    <td><strong>${r.grade}</strong></td>
+                </tr>`;
+            });
+        }
+        loadResults();
+    </script>
+</body>
+</html>

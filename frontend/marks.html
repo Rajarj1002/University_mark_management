@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head><link rel="stylesheet" href="css/style.css"></head>
+<body>
+    <nav><a href="dashboard.html">Back to Dashboard</a></nav>
+    <div class="container">
+        <h2>Enter Marks</h2>
+        <form id="marksForm">
+            <input type="text" id="m_sid" placeholder="Student ID" required>
+            <input type="text" id="m_subid" placeholder="Subject ID (e.g., CS101)" required>
+            <input type="number" id="m_marks" placeholder="Marks (0-100)" min="0" max="100" required>
+            <button type="submit">Submit Marks</button>
+        </form>
+    </div>
+    <script src="js/app.js"></script>
+    <script>
+        checkAccess(['Admin', 'Staff']);
+        document.getElementById('marksForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    // Check this specific section carefully!
+    const res = await apiCall('/marks', 'POST', {
+        student_id: document.getElementById('m_sid').value,  // Left side is Python, Right side is HTML
+        subject_id: document.getElementById('m_subid').value,
+        marks: parseInt(document.getElementById('m_marks').value)
+    });
+    
+    alert(res.message || res.error);
+});
+    </script>
+</body>
+</html>
